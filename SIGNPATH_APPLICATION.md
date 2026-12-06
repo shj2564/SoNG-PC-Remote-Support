@@ -1,6 +1,6 @@
 # SignPath Foundation application preparation
 
-Status: **public repository and first unsigned GitHub-hosted release complete; SignPath Foundation application not yet submitted**.
+Status: **SignPath Foundation application submitted; approval pending. v0.4.1 is the new icon-enabled release candidate.**
 
 ## Public repository
 
@@ -8,9 +8,9 @@ https://github.com/shj2564/SoNG-PC-Remote-Support
 
 ## Existing unsigned download/release page
 
-https://github.com/shj2564/SoNG-PC-Remote-Support/releases/tag/v0.4.0
+https://github.com/shj2564/SoNG-PC-Remote-Support/releases/tag/v0.4.1
 
-GitHub-hosted v0.4.0 client SHA-256: `d9925a0c00989d82b18b8ffe9b92f9b6b305b09d01138db64bb89139a05a5018`
+GitHub-hosted v0.4.1 client SHA-256: pending GitHub-hosted release
 
 ## Project summary
 
@@ -20,7 +20,7 @@ SoNG PC Remote Support is a Windows support-request wrapper for user-initiated, 
 
 - **Project name:** SoNG PC Remote Support
 - **Repository URL:** https://github.com/shj2564/SoNG-PC-Remote-Support
-- **Download/release page:** https://github.com/shj2564/SoNG-PC-Remote-Support/releases/tag/v0.4.0
+- **Download/release page:** https://github.com/shj2564/SoNG-PC-Remote-Support/releases/tag/v0.4.1
 - **License:** MIT
 - **Maintainer:** GitHub user `shj2564`
 - **Artifact to sign:** `SoNGPC.exe` for Windows x64
@@ -41,8 +41,8 @@ Only the project-owned `SoNGPC.exe` wrapper is intended for SignPath Foundation 
 - [x] SignPath GitHub Action wiring prepared
 - [x] Public GitHub repository created
 - [x] GitHub-hosted unsigned release published from a version tag
-- [ ] SignPath GitHub App installed for the repository
-- [ ] SignPath Foundation application submitted
+- [x] SignPath GitHub App installed for the repository (maintainer confirmed)
+- [x] SignPath Foundation application submitted (maintainer confirmed)
 - [ ] SignPath organization/project/policy identifiers configured
 - [ ] First signing request manually approved and verified
 

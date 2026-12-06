@@ -1,5 +1,7 @@
 # SoNG PC Remote Support
 
+<p align="center"><img src="assets/SoNGPC-256.png" width="160" alt="SoNG PC Remote Support icon"></p>
+
 SoNG PC Remote Support is a small Windows support-request wrapper around the open-source RustDesk remote desktop client. It is designed for **user-initiated, consent-based support**: the user starts SoNG PC, approves the support request, and separately approves the incoming RustDesk screen-sharing session.
 
 > This repository does not contain RustDesk binaries, passwords, private keys, administrator tokens, or unattended-access credentials.
@@ -16,6 +18,10 @@ SoNG PC Remote Support is a small Windows support-request wrapper around the ope
 - Administrator and client lifecycle events are correlated using a hashed request identifier; passwords and screen contents are not written to SoNG PC diagnostics.
 
 This project is intended only for support sessions requested and approved by the person using the target computer.
+
+## Official application icon
+
+The official SoNG PC icon is the selected **PC + shield + secure connection line** design. The committed 256×256 PNG is deterministically converted during each Windows build into a multi-resolution ICO containing 16, 24, 32, 48, 64, 128, and 256 pixel images, then embedded in both Windows executables.
 
 ## Components
 
