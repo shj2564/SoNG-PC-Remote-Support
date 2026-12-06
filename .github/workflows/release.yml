@@ -145,7 +145,7 @@ jobs:
             ""
             "Signing status: **$status**"
             ""
-            "SHA-256: `$sha`"
+            "SHA-256: $sha"
             ""
             "### Security model"
             "- No permanent unattended-access password is configured."
