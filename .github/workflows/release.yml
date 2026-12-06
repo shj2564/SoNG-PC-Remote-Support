@@ -135,19 +135,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $status = Get-Content .\artifacts\publish\SIGNING_STATUS.txt -Raw
-          $sha = Get-Content .\artifacts\publish\SHA256SUMS.txt -Raw
-          @"
-          ## SoNG PC Remote Support ${{ github.ref_name }}
-
-          Signing status: **$($status.Trim())**
-
-          ```
-          $($sha.Trim())
-          ```
-
-          See the Code signing policy and Privacy policy in this tagged source tree.
-          "@ | Set-Content .\release-notes.md -Encoding utf8
+          $status = (Get-Content .\artifacts\publish\SIGNING_STATUS.txt -Raw).Trim()
+          $sha = (Get-Content .\artifacts\publish\SHA256SUMS.txt -Raw).Trim()
+          $repo = "https://github.com/${{ github.repository }}"
+          @(
+            "## SoNG PC Remote Support ${{ github.ref_name }}"
+            ""
+            "SoNG PC Remote Support is a user-initiated, consent-based Windows remote-support request wrapper for RustDesk. The local user starts the request and separately approves the incoming RustDesk screen-sharing session."
+            ""
+            "Signing status: **$status**"
+            ""
+            "SHA-256: `$sha`"
+            ""
+            "### Security model"
+            "- No permanent unattended-access password is configured."
+            "- No automatic approval of incoming screen sharing."
+            "- No silent installation or automatic-start registration."
+            "- RustDesk upstream binaries are not signed with the SoNG PC project certificate."
+            ""
+            "### Project policies"
+            "- [Code signing policy]($repo/blob/${{ github.ref_name }}/CODE_SIGNING_POLICY.md)"
+            "- [Privacy policy]($repo/blob/${{ github.ref_name }}/PRIVACY.md)"
+            "- [Security policy]($repo/blob/${{ github.ref_name }}/SECURITY.md)"
+          ) | Set-Content .\release-notes.md -Encoding utf8
 
           gh release create "${{ github.ref_name }}" `
             .\artifacts\publish\SoNGPC.exe `
