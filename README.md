@@ -57,7 +57,7 @@ See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 **Free code signing provided by SignPath.io, certificate by SignPath Foundation.**
 
-The public repository and first GitHub-hosted unsigned release (`v0.3.7`) are available. The project has not yet been accepted into the SignPath Foundation program, so current Windows release files remain unsigned.
+The current icon-enabled GitHub-hosted release is `v0.4.1`. The SignPath Foundation application has been submitted and approval is pending, so the current Windows release remains unsigned.
 
 ## Privacy
 

@@ -10,7 +10,7 @@ https://github.com/shj2564/SoNG-PC-Remote-Support
 
 https://github.com/shj2564/SoNG-PC-Remote-Support/releases/tag/v0.4.1
 
-GitHub-hosted v0.4.1 client SHA-256: pending GitHub-hosted release
+GitHub-hosted v0.4.1 client SHA-256: `a72c68a1dad02c8e5113c26961c4c748635367df057ed71e44e53b8520bda7bc`
 
 ## Project summary
 
@@ -55,6 +55,10 @@ Expected metadata:
 - Product: SoNG PC Remote Support
 - File version: release version
 - Publisher after approval: SignPath Foundation
+
+## Official application icon
+
+The official application icon is the project-owned **PC + shield + secure connection line** design stored at `assets/SoNGPC-256.png`. The Windows build deterministically produces a multi-resolution ICO (16, 24, 32, 48, 64, 128, 256) and embeds it into `SoNGPC.exe`. The icon is therefore part of the PE artifact covered by the eventual Authenticode signature; changing the icon requires a new build and signing request.
 
 ## Release provenance
 
