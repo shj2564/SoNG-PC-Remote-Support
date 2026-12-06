@@ -12,6 +12,7 @@ SoNG PC Remote Support is a small Windows support-request wrapper around the ope
 - SoNG PC does not install itself or register automatic startup.
 - Existing user-started RustDesk processes are preserved.
 - The public client can reuse an already-online RustDesk receiver; otherwise it temporarily prepares a receiver and restores the user's `stop-service` setting when the support session ends.
+- Before a support request is submitted, the local consent dialog discloses that the RustDesk receiving state may be temporarily enabled and restored at session end.
 - Administrator and client lifecycle events are correlated using a hashed request identifier; passwords and screen contents are not written to SoNG PC diagnostics.
 
 This project is intended only for support sessions requested and approved by the person using the target computer.

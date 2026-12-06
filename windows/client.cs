@@ -19,7 +19,7 @@ internal sealed class Support : Form {
   Text="SoNG PC 원격지원";Size=new Size(510,360);StartPosition=FormStartPosition.CenterScreen;Font=new Font("맑은 고딕",10);MaximizeBox=false;FormBorderStyle=FormBorderStyle.FixedDialog;
   var match=Regex.Match(Path.GetFileName(Application.ExecutablePath),@"^SoNGPC-([a-f0-9]{32})(?: \(\d+\))?\.exe$",RegexOptions.IgnoreCase);if(match.Success)invite=match.Groups[1].Value.ToLowerInvariant();
   var h=new Label{Text="원격지원",Font=new Font(Font.FontFamily,23,FontStyle.Bold),TextAlign=ContentAlignment.MiddleCenter,Top=20,Left=20,Width=450,Height=55};Controls.Add(h);
-  var note=new Label{Text="지원 담당자에게 RustDesk ID만 자동 전달합니다.\r\n실제 화면 공유는 RustDesk에서 승인하고 종료하세요.\r\n설치·자동 시작·비밀번호 설정은 하지 않습니다.",Top=80,Left=25,Width=450,Height=80,TextAlign=ContentAlignment.MiddleCenter};Controls.Add(note);
+  var note=new Label{Text="지원 담당자에게 RustDesk ID만 자동 전달합니다.\r\n실제 화면 공유는 RustDesk에서 승인하고 종료하세요.\r\n필요 시 RustDesk 수신 상태를 지원 중에만 임시 활성화하고 종료 시 원래 설정으로 복원합니다.",Top=80,Left=25,Width=450,Height=80,TextAlign=ContentAlignment.MiddleCenter};Controls.Add(note);
   start=new Button{Text="1   원격지원 시작",Top=165,Left=90,Width=320,Height=58,Font=new Font(Font.FontFamily,15,FontStyle.Bold)};start.Click+=Begin;Controls.Add(start);start.Visible=true;
   stop=new Button{Text="지원 요청 취소 / 종료",Top=265,Left=155,Width=190,Height=32};stop.Click+=(s,e)=>Close();Controls.Add(stop);
   status=new Label{Text="대기 중",Top=229,Left=20,Width=450,Height=32,TextAlign=ContentAlignment.MiddleCenter};Controls.Add(status);
@@ -57,7 +57,7 @@ internal sealed class Support : Form {
  }
  async void Begin(object sender,EventArgs e){
   if(busy||request!="")return;
-  if(MessageBox.Show("원격지원을 요청하시겠습니까?\r\n지원 담당자에게 연결 요청을 보냅니다.\r\n실제 화면 공유는 연결 요청을 별도로 승인한 뒤 시작됩니다.","SoNG PC 원격지원",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK){Close();return;}
+  if(MessageBox.Show("원격지원을 요청하시겠습니까?\r\n지원 담당자에게 RustDesk ID와 연결 요청을 보냅니다.\r\n필요 시 RustDesk 수신 설정을 지원 중에만 임시 변경하고 종료 시 복원합니다.\r\n실제 화면 공유는 별도 연결 승인을 해야 시작됩니다.","SoNG PC 원격지원",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK){Close();return;}
   string installed=Api.Installed();string existing=Api.RunningRustDesk();
     busy=true;start.Enabled=false;status.Text="공식 RustDesk 준비 중...";
   try{
