@@ -53,6 +53,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\SessionWatchTests.exe
 
+      - name: Lifecycle integration tests
+        run: python .\test_integration.py
+
+      - name: Hidden RustDesk UI ownership tests
+        shell: powershell
+        run: .\test_hidden.ps1 -Root .
+
       - name: Prepare unsigned artifact
         shell: powershell
         run: |

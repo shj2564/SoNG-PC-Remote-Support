@@ -1,10 +1,16 @@
 # SignPath Foundation application preparation
 
-Status: **repository preparation complete; application not yet submitted**.
+Status: **public repository and first unsigned GitHub-hosted release complete; SignPath Foundation application not yet submitted**.
 
-## Intended public repository
+## Public repository
 
 https://github.com/shj2564/SoNG-PC-Remote-Support
+
+## Existing unsigned download/release page
+
+https://github.com/shj2564/SoNG-PC-Remote-Support/releases/tag/v0.3.7
+
+GitHub-hosted v0.3.7 client SHA-256: `7ada9d31af70f3e3dccec85e8412162c6df1646010e1fc301d838a1277cfcbdc`
 
 ## Project summary
 
@@ -22,8 +28,8 @@ Only the project-owned `SoNGPC.exe` wrapper is intended for SignPath Foundation 
 - [x] Security policy present
 - [x] Team roles documented
 - [x] SignPath GitHub Action wiring prepared
-- [ ] Public GitHub repository created
-- [ ] GitHub-hosted unsigned release published from a version tag
+- [x] Public GitHub repository created
+- [x] GitHub-hosted unsigned release published from a version tag
 - [ ] SignPath GitHub App installed for the repository
 - [ ] SignPath Foundation application submitted
 - [ ] SignPath organization/project/policy identifiers configured
