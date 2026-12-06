@@ -1,0 +1,19 @@
+[Unit]
+Description=SoNG PC v0.2.1 consent-based support request broker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/songpc-v021.env
+ExecStart=/usr/bin/python3 -B %h/.local/opt/songpc-v021/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+MemoryMax=96M
+TasksMax=40
+
+[Install]
+WantedBy=default.target

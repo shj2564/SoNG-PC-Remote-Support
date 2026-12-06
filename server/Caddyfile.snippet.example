@@ -1,0 +1,49 @@
+(songpc_support) {
+    root * /config/songpc-v021
+    route {
+        redir /admin /admin/ 308
+        @api path /api/*
+        handle @api {
+            reverse_proxy 172.19.0.1:18864 {
+                header_up X-SongPC-Proxy "__SONGPC_PROXY_KEY__"
+                header_up X-SongPC-IP {remote_host}
+            }
+        }
+        @admin path /admin/ /admin/admin.js
+        handle @admin {
+            @outside not remote_ip 192.168.0.0/24 127.0.0.0/8
+            respond @outside "Local network only" 403
+            @adminpage path /admin/
+            rewrite @adminpage /admin.html
+            @adminscript path /admin/admin.js
+            rewrite @adminscript /admin.js
+            file_server
+        }
+        handle /support.js {
+            header Content-Type application/javascript
+            file_server
+        }
+        handle /release.json {
+            header Content-Type application/json
+            file_server
+        }
+        handle /download.exe {
+            header Content-Type application/octet-stream
+            header Content-Disposition "attachment; filename=\"rustdesk-host=song119.kro.kr,key=__PUBKEY__,relay=song119.kro.kr,.exe\""
+            file_server
+        }
+        handle / {
+            rewrite * /index.html
+            file_server
+        }
+    }
+}
+
+song119.kro.kr {
+    tls {
+        issuer acme https://acme.zerossl.com/v2/DV90 {
+            email admin@song119.kro.kr
+        }
+    }
+    import songpc_support
+}

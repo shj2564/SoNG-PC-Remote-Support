@@ -1,0 +1,151 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+  SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+  SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+  SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+
+jobs:
+  build-sign-release:
+    runs-on: windows-2022
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate release tag
+        shell: powershell
+        run: |
+          $version = (Get-Content .\VERSION -Raw).Trim()
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            throw "Tag/version mismatch: tag=${{ github.ref_name }} VERSION=$version"
+          }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build
+        shell: powershell
+        run: .\windows\build.ps1
+
+      - name: Broker tests
+        run: python .\test_lifecycle.py
+
+      - name: Compile SessionWatch tests
+        shell: powershell
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:exe /out:SessionWatchTests.exe .\windows\SessionWatch.cs .\windows\SessionWatchTests.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\SessionWatchTests.exe
+
+      - name: Prepare unsigned artifact
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path .\artifacts\unsigned | Out-Null
+          Copy-Item .\windows\dist\SoNGPC.exe .\artifacts\unsigned\SoNGPC.exe
+          (Get-FileHash .\artifacts\unsigned\SoNGPC.exe -Algorithm SHA256).Hash.ToLowerInvariant() + '  SoNGPC.exe' |
+            Set-Content .\artifacts\unsigned\SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload unsigned artifact for provenance
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: songpc-unsigned-${{ github.ref_name }}
+          path: |
+            artifacts/unsigned/SoNGPC.exe
+            artifacts/unsigned/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Determine SignPath availability
+        id: signing
+        shell: powershell
+        run: |
+          $configured = (
+            -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN) -and
+            -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORGANIZATION_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_PROJECT_SLUG) -and
+            -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_SIGNING_POLICY_SLUG)
+          )
+          "configured=$($configured.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
+      - name: Submit SignPath signing request
+        if: steps.signing.outputs.configured == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
+          signing-policy-slug: '${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}'
+          github-artifact-id: '${{ steps.upload-unsigned.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: artifacts/signed
+
+      - name: Select publish artifact
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path .\artifacts\publish | Out-Null
+          if ('${{ steps.signing.outputs.configured }}' -eq 'true') {
+            $signed = Get-ChildItem .\artifacts\signed -Recurse -Filter SoNGPC.exe | Select-Object -First 1
+            if (-not $signed) { throw 'SignPath completed but signed SoNGPC.exe was not returned.' }
+            $sig = Get-AuthenticodeSignature -LiteralPath $signed.FullName
+            if ($sig.Status -ne 'Valid') { throw "Signed artifact signature is not valid: $($sig.Status)" }
+            Copy-Item $signed.FullName .\artifacts\publish\SoNGPC.exe
+            'SIGNED' | Set-Content .\artifacts\publish\SIGNING_STATUS.txt -Encoding ascii
+          } else {
+            Copy-Item .\artifacts\unsigned\SoNGPC.exe .\artifacts\publish\SoNGPC.exe
+            'UNSIGNED - SignPath Foundation application/configuration pending' |
+              Set-Content .\artifacts\publish\SIGNING_STATUS.txt -Encoding ascii
+          }
+          (Get-FileHash .\artifacts\publish\SoNGPC.exe -Algorithm SHA256).Hash.ToLowerInvariant() + '  SoNGPC.exe' |
+            Set-Content .\artifacts\publish\SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload final release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: songpc-release-${{ github.ref_name }}
+          path: artifacts/publish/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $status = Get-Content .\artifacts\publish\SIGNING_STATUS.txt -Raw
+          $sha = Get-Content .\artifacts\publish\SHA256SUMS.txt -Raw
+          @"
+          ## SoNG PC Remote Support ${{ github.ref_name }}
+
+          Signing status: **$($status.Trim())**
+
+          ```
+          $($sha.Trim())
+          ```
+
+          See the Code signing policy and Privacy policy in this tagged source tree.
+          "@ | Set-Content .\release-notes.md -Encoding utf8
+
+          gh release create "${{ github.ref_name }}" `
+            .\artifacts\publish\SoNGPC.exe `
+            .\artifacts\publish\SHA256SUMS.txt `
+            .\artifacts\publish\SIGNING_STATUS.txt `
+            --verify-tag `
+            --title "SoNG PC Remote Support ${{ github.ref_name }}" `
+            --notes-file .\release-notes.md

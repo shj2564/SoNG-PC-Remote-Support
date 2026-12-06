@@ -1,0 +1,14 @@
+windows/dist/
+**/__pycache__/
+*.pyc
+*.pfx
+*.p12
+*.snk
+*.key
+*.cer
+*.crt
+*.pem
+release/
+release-latest.json
+.env
+*.token

@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-2022
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build Windows executables
+        shell: powershell
+        run: .\windows\build.ps1
+
+      - name: Broker lifecycle tests
+        run: python .\test_lifecycle.py
+
+      - name: Compile SessionWatch tests
+        shell: powershell
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:exe /out:SessionWatchTests.exe .\windows\SessionWatch.cs .\windows\SessionWatchTests.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\SessionWatchTests.exe
+
+      - name: Verify PE metadata
+        shell: powershell
+        run: |
+          $version = (Get-Content .\VERSION -Raw).Trim()
+          $f = Get-Item .\windows\dist\SoNGPC.exe
+          if ($f.VersionInfo.ProductName -ne 'SoNG PC Remote Support') { throw 'ProductName mismatch' }
+          if ($f.VersionInfo.ProductVersion -notlike "$version*") { throw 'ProductVersion mismatch' }
+          Get-FileHash .\windows\dist\SoNGPC.exe -Algorithm SHA256
+
+      - name: Upload CI client artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: songpc-ci-${{ github.sha }}
+          path: windows/dist/SoNGPC.exe
+          if-no-files-found: error
+          retention-days: 7

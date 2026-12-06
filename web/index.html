@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoNG PC 원격지원</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b1220;color:#eef4ff;font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center}
+main{width:min(94%,560px);text-align:center;padding:30px}
+h1{font-size:clamp(34px,8vw,58px);margin:10px 0 26px;letter-spacing:-2px}
+.logo{color:#91baff;font-weight:800;letter-spacing:2px}
+.button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:190px;height:190px;border-radius:32px;background:#2563eb;color:white;text-decoration:none;font-weight:700;box-shadow:0 16px 60px #2563eb44}
+.num{font-size:94px;line-height:1}
+.muted{color:#aabbd4}
+a{color:#9dc6ff}
+footer{font-size:13px;margin:28px 0}
+details{margin:20px auto;text-align:left;max-width:460px}
+input,button{padding:12px;border-radius:10px;font:inherit}
+button{background:#2563eb;color:#fff;border:0;cursor:pointer}
+input{width:100%;margin:8px 0}
+li{margin:10px 0}
+
+.download-help{padding:14px 16px;background:#142033;border:1px solid #334762;border-radius:12px;font-size:14px;line-height:1.6;color:#d8e5f7}
+.download-help summary{cursor:pointer;font-weight:700;color:#eef4ff}
+.download-help p{margin:10px 0 0}
+.download-help .warning{color:#f7d399}
+</style>
+<script defer src="support.js"></script>
+</head>
+<body>
+<main>
+<p class="logo">SoNG PC</p>
+<h1>원격지원</h1>
+<a class="button" id="start" href="api/launcher" download="SoNGPC.exe">
+<span class="num">1</span>
+<span>원격지원 시작</span>
+</a>
+<p class="muted"><strong>1번 클릭 → 다운로드 시작 → 브라우저의 파일 열기 1회</strong><br>실행 후 SoNG PC 지원 요청을 확인하면 담당자 목록에 자동 등록됩니다.<br>실제 화면 공유는 별도의 연결 승인 후 시작됩니다.</p>
+<p id="notice" aria-live="polite"></p>
+<p id="release" class="muted" style="font-size:13px"></p>
+<details class="download-help" id="download-help">
+<summary>다운로드가 안 될 때 (Chrome · Edge)</summary>
+<p><strong>Chrome</strong><br>① Ctrl+J로 다운로드 목록을 엽니다.<br>② 네트워크 오류라면 다시 시도하세요. 의심스러운 다운로드로 표시되면 제공되는 보안 검사를 진행하세요.</p>
+<p><strong>Edge</strong><br>① Ctrl+J로 다운로드 목록을 엽니다.<br>② 일시적인 다운로드 오류라면 다시 시도하세요. SmartScreen 차단이라면 경고 내용을 확인하세요.</p>
+<p class="warning">보안 검사에서 위험 파일로 차단되거나 게시자를 확인할 수 없다면 실행하지 마세요. 현재 SoNGPC.exe는 미서명 상태입니다.</p>
+<p><strong>대체 이용 방법</strong><br><a href="https://rustdesk.com/docs/en/client/" target="_blank" rel="noopener noreferrer">RustDesk 공식 다운로드 안내</a>에서 Windows용 프로그램을 받으세요. 자체 서버 연결 설정은 지원 담당자에게 문의하세요.</p>
+<p><a href="https://support.google.com/chrome/answer/6261569?hl=ko" target="_blank" rel="noopener noreferrer">Chrome 공식 안내</a> · <a href="https://learn.microsoft.com/ko-kr/troubleshoot/microsoft-edge/development/download-failures" target="_blank" rel="noopener noreferrer">Edge 공식 안내</a></p>
+</details>
+<details>
+<summary>기존 방식으로 연결</summary>
+<p><a href="download.exe">공식 RustDesk 직접 다운로드</a> 후 ID를 담당자에게 알려주세요. 설치 없이 실행할 수 있습니다.</p>
+</details>
+<footer>본인이 요청한 지원만 승인하세요. 비밀번호를 웹페이지에 입력하지 않습니다.</footer>
+</main>
+</body>
+</html>
